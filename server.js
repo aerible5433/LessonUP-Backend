@@ -37,6 +37,25 @@ app.get("/lessons", function(request, response) {
         });
 });
 
+app.get("/search", function(request, response) {
+    var search = String(request.query.q || "").toLowerCase();
+
+    db.collection("lesson").find({}).toArray()
+        .then(function(lessons) {
+            var results = lessons.filter(function(lesson) {
+                return lesson.topic.toLowerCase().includes(search)
+                    || lesson.location.toLowerCase().includes(search)
+                    || String(lesson.price).includes(search)
+                    || String(lesson.space).includes(search);
+            });
+
+            response.json(results);
+        })
+        .catch(function(error) {
+            response.status(500).send("Error searching lessons");
+        });
+});
+
 app.post("/orders", function(request, response) {
     var order = request.body;
 
