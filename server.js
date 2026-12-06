@@ -15,6 +15,7 @@ app.use(function(request, response, next) {
 });
 
 app.use(cors());
+app.use(express.json());
 
 app.use("/images", express.static(path.join(__dirname, "images")));
 
@@ -33,6 +34,21 @@ app.get("/lessons", function(request, response) {
         })
         .catch(function(error) {
             response.status(500).send("Error retrieving lessons");
+        });
+});
+
+app.post("/orders", function(request, response) {
+    var order = request.body;
+
+    db.collection("order").insertOne(order)
+        .then(function(result) {
+            response.status(201).json({
+                message: "Order saved successfully",
+                orderId: result.insertedId
+            });
+        })
+        .catch(function(error) {
+            response.status(500).send("Error saving order");
         });
 });
 
