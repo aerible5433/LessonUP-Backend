@@ -7,6 +7,7 @@ require("dotenv").config();
 
 var app = express();
 var client = new MongoClient(process.env.MONGODB_URI);
+var db = client.db("lessonup");
 
 app.use(function(request, response, next) {
     console.log("In comes a request to: " + request.url);
@@ -23,6 +24,16 @@ app.use("/images", function(request, response) {
 
 app.get("/", function(request, response) {
     response.send("LessonUP server is running");
+});
+
+app.get("/lessons", function(request, response) {
+    db.collection("lesson").find({}).toArray()
+        .then(function(lessons) {
+            response.json(lessons);
+        })
+        .catch(function(error) {
+            response.status(500).send("Error retrieving lessons");
+        });
 });
 
 client.connect().then(function() {
