@@ -52,6 +52,23 @@ app.post("/orders", function(request, response) {
         });
 });
 
+app.put("/lessons/:id", function(request, response) {
+    var id = Number(request.params.id);
+
+    db.collection("lesson").updateOne(
+        {id: id},
+        {$set: request.body}
+    ).then(function(result) {
+        if (result.matchedCount === 0) {
+            response.status(404).send("Lesson not found");
+        } else {
+            response.json({message: "Lesson updated successfully"});
+        }
+    }).catch(function(error) {
+        response.status(500).send("Error updating lesson");
+    });
+});
+
 client.connect().then(function() {
     console.log("Connected to MongoDB");
 
