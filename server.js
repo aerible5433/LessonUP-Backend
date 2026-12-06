@@ -1,8 +1,12 @@
 var express = require("express");
 var cors = require("cors");
 var path = require("path");
+var MongoClient = require("mongodb").MongoClient;
+
+require("dotenv").config();
 
 var app = express();
+var client = new MongoClient(process.env.MONGODB_URI);
 
 app.use(function(request, response, next) {
     console.log("In comes a request to: " + request.url);
@@ -21,6 +25,12 @@ app.get("/", function(request, response) {
     response.send("LessonUP server is running");
 });
 
-app.listen(3000, function() {
-    console.log("App started on port 3000");
+client.connect().then(function() {
+    console.log("Connected to MongoDB");
+
+    app.listen(3000, function() {
+        console.log("App started on port 3000");
+    });
+}).catch(function(error) {
+    console.log("MongoDB connection failed:", error.message);
 });
