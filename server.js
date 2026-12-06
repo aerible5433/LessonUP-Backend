@@ -56,6 +56,16 @@ app.get("/search", function(request, response) {
         });
 });
 
+app.get("/teachers", function(request, response) {
+    db.collection("teacher").find({}).toArray()
+        .then(function(teachers) {
+            response.json(teachers);
+        })
+        .catch(function(error) {
+            response.status(500).send("Error retrieving teachers");
+        });
+});
+
 app.post("/orders", function(request, response) {
     var order = request.body;
 
