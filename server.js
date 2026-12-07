@@ -98,6 +98,31 @@ app.put("/lessons/:id", function(request, response) {
     });
 });
 
+app.get("/enrolment/:lessonid", function(request, response) {
+    var lessonId = Number(request.params.lessonid);
+
+    db.collection("order").find({}).toArray()
+        .then(function(orders) {
+            var total = 0;
+
+            orders.forEach(function(order) {
+                order.lessons.forEach(function(lesson) {
+                    if (lesson.lessonId === lessonId) {
+                        total += lesson.space;
+                    }
+                });
+            });
+
+            response.json({
+                lessonId: lessonId,
+                enrolment: total
+            });
+        })
+        .catch(function(error) {
+            response.status(500).send("Error retrieving enrolment");
+        });
+});
+
 client.connect().then(function() {
     console.log("Connected to MongoDB");
 
