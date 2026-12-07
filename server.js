@@ -1,3 +1,4 @@
+// Import the packages needed for the backend
 var express = require("express");
 var cors = require("cors");
 var path = require("path");
@@ -5,28 +6,35 @@ var MongoClient = require("mongodb").MongoClient;
 
 require("dotenv").config();
 
+// Set up Express and the MongoDB database
 var app = express();
 var client = new MongoClient(process.env.MONGODB_URI);
 var db = client.db("lessonup");
 
+// Logs incoming requests to the server
 app.use(function(request, response, next) {
     console.log("In comes a request to: " + request.url);
     next();
 });
 
+// Allows frontend requests and reads JSON data
 app.use(cors());
 app.use(express.json());
 
+// Serves lesson images from the images folder
 app.use("/images", express.static(path.join(__dirname, "images")));
 
+// Returns an error if an image cannot be found
 app.use("/images", function(request, response) {
     response.status(404).send("Image not found");
 });
 
+// Checks if the server is running
 app.get("/", function(request, response) {
     response.send("LessonUP server is running");
 });
 
+// Gets all lessons from MongoDB
 app.get("/lessons", function(request, response) {
     db.collection("lesson").find({}).toArray()
         .then(function(lessons) {
@@ -37,6 +45,7 @@ app.get("/lessons", function(request, response) {
         });
 });
 
+// Searches lessons by subject, location, price or spaces
 app.get("/search", function(request, response) {
     var search = String(request.query.q || "").toLowerCase();
 
@@ -56,6 +65,7 @@ app.get("/search", function(request, response) {
         });
 });
 
+// Gets all teachers from the database
 app.get("/teachers", function(request, response) {
     db.collection("teacher").find({}).toArray()
         .then(function(teachers) {
@@ -66,6 +76,7 @@ app.get("/teachers", function(request, response) {
         });
 });
 
+// Saves a new order in MongoDB
 app.post("/orders", function(request, response) {
     var order = request.body;
 
@@ -81,6 +92,7 @@ app.post("/orders", function(request, response) {
         });
 });
 
+// Updates a lesson using its ID
 app.put("/lessons/:id", function(request, response) {
     var id = Number(request.params.id);
 
@@ -98,6 +110,7 @@ app.put("/lessons/:id", function(request, response) {
     });
 });
 
+// Calculates how many spaces have been booked for a lesson
 app.get("/enrolment/:lessonid", function(request, response) {
     var lessonId = Number(request.params.lessonid);
 
@@ -105,6 +118,7 @@ app.get("/enrolment/:lessonid", function(request, response) {
         .then(function(orders) {
             var total = 0;
 
+            // Goes through each order and adds the booked spaces
             orders.forEach(function(order) {
                 order.lessons.forEach(function(lesson) {
                     if (lesson.lessonId === lessonId) {
@@ -123,9 +137,11 @@ app.get("/enrolment/:lessonid", function(request, response) {
         });
 });
 
+// Connects to MongoDB before starting the server
 client.connect().then(function() {
     console.log("Connected to MongoDB");
 
+    // Uses the Render port or 3000 when running locally
     var port = process.env.PORT || 3000;
 
     app.listen(port, function() {
